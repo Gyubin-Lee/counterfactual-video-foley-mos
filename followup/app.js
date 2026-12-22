@@ -966,6 +966,8 @@ function verifySubmissionOnce(submissionId, versionOnly = false) {
     if (submissionId) url.searchParams.set("submissionId", submissionId);
     url.searchParams.set("callback", callback);
     script.onerror = () => fail('연결 요청 실패 / Connection request failed');
+    // Without Google login cookies: with several signed-in accounts Apps Script can answer with an error page.
+    script.crossOrigin = 'anonymous';
     script.src = url.toString();
     document.head.appendChild(script);
   });
