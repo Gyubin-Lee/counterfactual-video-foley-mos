@@ -64,7 +64,7 @@ body.admin-mode::after { content:'관리자 모드 / Admin mode'; position:fixed
  .admin-banner { margin:0 0 10px; font-size:.75rem; }
 }
 
-/* Guide (vgg20-tap-delta03-3bb-3q-v5): two reference samples with the participant's earlier scores. */
+/* Guide (vgg20-followup-4sys-3q-v6): two reference samples with the participant's earlier scores. */
 .guide-panel { min-width:0; padding:14px 16px; border:1px dashed var(--guide); border-radius:12px; background:#14140c; }
 .guide-panel .eyebrow { color:var(--guide); }
 .guide-text { margin:6px 0 12px; color:var(--guide-soft); font-size:.88rem; line-height:1.55; }

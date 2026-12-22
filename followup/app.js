@@ -1,4 +1,4 @@
-const STUDY_STORAGE_PREFIX = "tapfoley-mos-tap3-v5";
+const STUDY_STORAGE_PREFIX = "tapfoley-mos-tap3-v6";
 const SCALE = [
   [1, "매우 그렇지 않다", "Strongly disagree"],
   [2, "약간 그렇지 않다", "Somewhat disagree"],
@@ -68,12 +68,15 @@ function soundSearchLinks(question, trial) {
 }
 
 // ----------------------------------------------------------------------------- follow-up study state
-// vgg20-tap-delta03-3bb-3q-v5: 20 pages (the earlier study's triplets, fixed order) x 3 outputs (A-C),
+// vgg20-followup-4sys-3q-v6: 20 pages (the earlier study's triplets, fixed order) x 4 outputs (A-D),
 // plus two reference samples per page from the participant's earlier ratings (the guide).
 // Three of the earlier study's five questions are asked (target, source, temporal). Their text, scale
 // and help, and the tutorial, shuffle and playback code marked "v7", are the earlier study's app.js
 // except for the numbering and the parts that named the two removed questions (tests/code_gs.test.mjs
 // lists every difference).
+// The display order of the two references keeps the seed of the previous version of this page, so adding
+// an output leaves every guide as it was.
+const GUIDE_ORDER_VERSION = 'vgg20-tap-delta03-3bb-3q-v5';
 const CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const GUIDE_TEXT = '예전에 이 영상의 다른 소리에 이렇게 점수를 주셨습니다. 척도를 맞추는 참고로만 쓰세요. 참고 소리는 평가하지 않습니다. 참고 소리와 비슷하게 들리는 샘플이 있을 수 있습니다. / In the earlier study you gave these scores to other sounds for this video. Use them only as a reference for the scale. The reference sounds are not rated. Some samples may sound similar to a reference sound.';
 const ADMIN_GUIDE_NOTE = '관리자 모드: 참고 점수는 가짜 값(모두 3)입니다. / Admin mode: the reference scores are placeholders (all 3).';
@@ -225,11 +228,12 @@ function guidesFor(codeHash) {
 // references of a page are shown in a second seeded order, so "참고 1" is not always the higher one.
 function makeTrials(codeHash) {
   const seed = hashString(`${manifest.studyVersion}:${codeHash}`);
+  const guideSeed = hashString(`${GUIDE_ORDER_VERSION}:${codeHash}`);
   const guides = guidesFor(codeHash);
   const samples = [...manifest.pages].sort((a, b) => a.datasetSampleIndex - b.datasetSampleIndex);
   return samples.flatMap((sample, pageIndex) => {
     const pair = guides[String(sample.sampleIndex)];
-    const guide = seededShuffle(pair, hashString(`${seed}:guide:${sample.sampleId}`)).map(([refId, values]) => ({
+    const guide = seededShuffle(pair, hashString(`${guideSeed}:guide:${sample.sampleId}`)).map(([refId, values]) => ({
       refId,
       audioUrl: manifest.references[refId].audioUrl,
       scores: Object.fromEntries(QUESTIONS.map((q, index) => [q.key, values[index]])),
@@ -991,7 +995,7 @@ function validateStudyFiles() {
     !e.videoUrl || e.referenceScores?.length !== QUESTIONS.length ||
     e.referenceScores.some(v => !Number.isInteger(v) || v < 0 || v > 5))) throw new Error('invalid tutorial');
   const outputIds = (manifest.pages || []).flatMap(page => page.outputs.map(output => output.outputId));
-  if (manifest.pages?.length !== 20 || manifest.outputsPerPage !== 3 || manifest.clipSeconds !== 8 ||
+  if (manifest.pages?.length !== 20 || manifest.outputsPerPage !== 4 || manifest.clipSeconds !== 8 ||
       manifest.expectedTrialCount !== outputIds.length || new Set(outputIds).size !== outputIds.length ||
       manifest.pages.some(page => page.dataset !== 'VGGSound' || page.outputs.length !== manifest.outputsPerPage ||
         page.outputs.some(output => !output.outputId || !output.audioUrl)) ||
